@@ -49,6 +49,26 @@ export async function GET() {
     results.login = { error: e instanceof Error ? e.message : String(e) };
   }
 
+  // 2a. Discriminator: wrong password for pilot → 400 means lookup works,
+  // 500 means the user lookup itself fails on this row
+  try {
+    const r = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: key!, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "pilot@nexus.app",
+        password: "definitely-wrong-password-123",
+      }),
+      cache: "no-store",
+    });
+    const body = await r.json().catch(() => null);
+    results.loginPilotWrongPw = { status: r.status, body: strip(body) };
+  } catch (e) {
+    results.loginPilotWrongPw = {
+      error: e instanceof Error ? e.message : String(e),
+    };
+  }
+
   // 2b. A/B: password grant for a GoTrue-created user (cost-10 hash)
   try {
     const r = await fetch(`${url}/auth/v1/token?grant_type=password`, {
