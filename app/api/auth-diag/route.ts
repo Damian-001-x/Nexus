@@ -49,6 +49,23 @@ export async function GET() {
     results.login = { error: e instanceof Error ? e.message : String(e) };
   }
 
+  // 2b. A/B: password grant for a GoTrue-created user (cost-10 hash)
+  try {
+    const r = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: key!, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "diag-1797418932823@nexus.app",
+        password: "DiagPass123!",
+      }),
+      cache: "no-store",
+    });
+    const body = await r.json().catch(() => null);
+    results.loginControl = { status: r.status, body: strip(body) };
+  } catch (e) {
+    results.loginControl = { error: e instanceof Error ? e.message : String(e) };
+  }
+
   // 3. Signup path (what "Create one free" runs)
   try {
     const email = `diag-${Date.now()}@nexus.app`;
